@@ -194,11 +194,13 @@ export default function XenditPaymentPage({
     (item) => !isWalletChannel(item) && !isVirtualAccountChannel(item),
   );
 
-  const renderChannel = (item) => (
+  const renderChannel = (item, index) => (
     <>
-      <div className="w-full px-[18px]">
-        <div className="w-full h-[1px] bg-white/15" />
-      </div>
+      {index > 0 && (
+        <div className="w-full px-[18px]">
+          <div className="w-full h-[1px] bg-white/15" />
+        </div>
+      )}
       <button
         key={item.id}
         disabled={busy}
@@ -360,7 +362,7 @@ export default function XenditPaymentPage({
         backgroundAttachment: "fixed",
       }}
     >
-      <button onClick={() => console.log({ pkg, items })}>log</button>
+      {/* <button onClick={() => console.log({ pkg, items })}>log</button> */}
       <div className="relative z-10 max-w-6xl mx-auto px-5 py-6">
         <div className="flex justify-between items-center mb-10">
           <button
