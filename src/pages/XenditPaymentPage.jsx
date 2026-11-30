@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import bgDesktop from "@/assets/dark-mode/Background-Desktop.png";
+import smallMandiri from "@/assets/payments/small-mandiri.svg";
 import { Logo } from "@/components/shared/Logo";
 import { ProfileMenu } from "@/components/shared/ProfileMenu";
 import { subscriptionApi } from "@/lib/api";
@@ -19,6 +20,19 @@ const channels = {
   shopeepay: ["SHOPEEPAY", "ShopeePay"],
   qris: ["QRIS", "QRIS"],
 };
+
+function PaymentRadio({ active }) {
+  return (
+    <span
+      className={cn(
+        "w-5 h-5 rounded-full border-[1.5px] border-white/60 flex items-center justify-center shrink-0",
+        active ? "bg-white":""
+      )}
+    >
+      {active && <span className="w-3 h-3 rounded-full bg-blue-500" />}
+    </span>
+  );
+}
 
 function channelCodeFor(item) {
   if (!item) return "";
@@ -116,6 +130,10 @@ export default function XenditPaymentPage({
   }, [paymentId]);
   const pay = async () => {
     if (!selected || busy) return;
+    if (selected === "manual") {
+      manual();
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -167,24 +185,45 @@ export default function XenditPaymentPage({
       </span>
     </button>
   );
+  const paketLabel =
+    pkg?.duration && pkg?.durationUnit
+      ? `${pkg.name} · ${pkg.duration} ${pkg.durationUnit === "month" ? "bulan" : pkg.durationUnit}`
+      : pkg?.name || "-";
+  const metodeLabel =
+    selected === "manual"
+      ? "Transfer Manual"
+      : channels[selected]?.[1] || selected || "-";
   const packageSummary = (
-    <>
-      <h2 className="text-xl font-semibold">{pkg?.name}</h2>
-      <div className="flex justify-between mt-8">
-        <strong>Total Bayar</strong>
-        <strong>Rp{formatRp(pkg?.price)}</strong>
+    <div className="flex flex-col gap-3">
+      <h2 className="text-xl font-semibold">Ringkasan Pesanan</h2>
+      <div className="flex justify-between text-sm">
+        <span className="text-white/70">Paket</span>
+        <span>{paketLabel}</span>
+      </div>
+      <div className="flex justify-between text-sm">
+        <span className="text-white/70">Metode</span>
+        <span>{metodeLabel}</span>
+      </div>
+      <hr className="border-white/15 my-1" />
+      <div className="flex justify-between text-sm">
+        <span className="text-white/70">Harga paket</span>
+        <span>Rp{formatRp(pkg?.price)}</span>
+      </div>
+      <div className="flex justify-between text-sm">
+        <span className="text-white/70">Total Bayar</span>
+        <span className="text-lg font-bold text-[#33E5F2]">Rp{formatRp(pkg?.price)}</span>
       </div>
       {(paymentId || orderId) && (
         <button
           type="button"
           disabled={busy}
           onClick={cancelPending}
-          className="mt-6 w-full rounded-full border border-[#ff5c72] py-2 text-[#ff7b8b] font-semibold disabled:opacity-50"
+          className="mt-3 w-full rounded-full border border-[#ff5c72] py-2 text-[#ff7b8b] font-semibold disabled:opacity-50"
         >
           {busy ? "Memproses…" : "Batalkan Pembayaran"}
         </button>
       )}
-    </>
+    </div>
   );
   const done = useCallback(async () => {
     if (!orderId) return;
@@ -247,8 +286,10 @@ export default function XenditPaymentPage({
         backgroundImage: `url(${bgDesktop})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
+        backgroundAttachment: "fixed",
       }}
     >
+      <button onClick={()=>console.log({pkg})}>log</button>
       <div className="relative z-10 max-w-6xl mx-auto px-5 py-6">
         <div className="flex justify-between items-center mb-10">
           <button
@@ -290,36 +331,62 @@ export default function XenditPaymentPage({
           </div>
         ) : (
           <div className="mt-8 grid lg:grid-cols-[1.35fr_.85fr] gap-10 items-start">
-            <div className="grid gap-3">
-              {regularItems.map(renderChannel)}
-              {walletItems.length > 0 && (
-                <div className="rounded-2xl border border-white/15 bg-white/5 overflow-hidden">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => setWalletOpen((open) => !open)}
-                    className="w-full flex items-center justify-between text-left p-5"
-                  >
-                    <span>
-                      <strong>E-Wallet</strong>
-                      <span className="block text-sm text-white/55 mt-1">OVO, DANA, GoPay, dan ShopeePay</span>
+            <div className="grid gap-4">
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 grid gap-3">
+                <p className="text-xs font-semibold tracking-wide text-white/60">
+                  Transfer Manual
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSelected("manual")}
+                  className={cn(
+                    "w-full text-left rounded-2xl border-2 border-transparent p-4 flex items-center gap-3 transition-colors",
+                    selected === "manual"
+                      && "border-[#3B82F6] bg-[#3B82F6]/20",
+                  )}
+                >
+                  <PaymentRadio active={selected === "manual"} />
+                  <img
+                    src={smallMandiri}
+                    alt="Mandiri"
+                    className="h-5 shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <strong className="block">Transfer Manual</strong>
+                    <span className="block text-sm text-white/55 mt-0.5">
+                      Transfer ke rekening Mandiri, unggah bukti, dicek admin maks. 1×24 jam.
                     </span>
-                    <ChevronDown size={20} className={cn("transition-transform", walletOpen && "rotate-180")} />
-                  </button>
-                  {walletOpen && <div className="grid gap-3 px-3 pb-3">{walletItems.map(renderChannel)}</div>}
-                </div>
-              )}
-              <button
-                onClick={manual}
-                className="text-left rounded-2xl border border-white/15 p-5 bg-white/5"
-              >
-                <strong>Transfer Manual</strong>
-                <span className="block text-sm text-white/55 mt-1">
-                  Transfer ke rekening Sarang Gasing dan unggah bukti pembayaran
-                </span>
-              </button>
+                  </div>
+                  <span className="text-xs text-white/70 shrink-0">
+                    Tanpa biaya layanan
+                  </span>
+                </button>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 grid gap-3">
+                <p className="text-xs font-semibold tracking-wide text-white/60">
+                  PEMBAYARAN OTOMATIS · langsung aktif, tanpa unggah bukti · ada biaya layanan
+                </p>
+                {regularItems.map(renderChannel)}
+                {walletItems.length > 0 && (
+                  <div className="rounded-2xl border border-white/15 bg-white/5 overflow-hidden">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setWalletOpen((open) => !open)}
+                      className="w-full flex items-center justify-between text-left p-5"
+                    >
+                      <span>
+                        <strong>E-Wallet</strong>
+                        <span className="block text-sm text-white/55 mt-1">OVO, DANA, GoPay, dan ShopeePay</span>
+                      </span>
+                      <ChevronDown size={20} className={cn("transition-transform", walletOpen && "rotate-180")} />
+                    </button>
+                    {walletOpen && <div className="grid gap-3 px-3 pb-3">{walletItems.map(renderChannel)}</div>}
+                  </div>
+                )}
+              </div>
             </div>
-            <aside className="rounded-3xl border border-white/15 bg-white/15 p-6">
+            <aside className="rounded-2xl border border-white/15 bg-white/5 p-6">
               {packageSummary}
               <button
                 className="bg-white text-black rounded-full py-2 w-full font-semibold mt-4"
