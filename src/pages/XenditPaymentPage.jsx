@@ -2,6 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import bgDesktop from "@/assets/dark-mode/Background-Desktop.png";
 import smallMandiri from "@/assets/payments/small-mandiri.svg";
+import smallOvo from "@/assets/payments/small-ovo.svg";
+import smallDana from "@/assets/payments/small-dana.svg";
+import smallShopeepay from "@/assets/payments/small-shopeepay.svg";
+import smallQris from "@/assets/payments/small-qris.svg";
+import smallBca from "@/assets/payments/small-bca.svg";
+import smallBni from "@/assets/payments/small-bni.svg";
+import smallBri from "@/assets/payments/small-bri.svg";
+import smallPermata from "@/assets/payments/small-permata.svg";
 import { Logo } from "@/components/shared/Logo";
 import { ProfileMenu } from "@/components/shared/ProfileMenu";
 import { subscriptionApi } from "@/lib/api";
@@ -26,7 +34,7 @@ function PaymentRadio({ active }) {
     <span
       className={cn(
         "w-5 h-5 rounded-full border-[1.5px] border-white/60 flex items-center justify-center shrink-0",
-        active ? "bg-white":""
+        active ? "bg-white" : "",
       )}
     >
       {active && <span className="w-3 h-3 rounded-full bg-blue-500" />}
@@ -51,8 +59,22 @@ function channelLabelFor(item) {
 
 const WALLET_CHANNELS = new Set(["ovo", "dana", "gopay", "shopeepay"]);
 const isWalletChannel = (item) =>
-  WALLET_CHANNELS.has(String(item?.id || item?.code || item?.channelCode || "").toLowerCase());
+  WALLET_CHANNELS.has(
+    String(item?.id || item?.code || item?.channelCode || "").toLowerCase(),
+  );
+const isVirtualAccountChannel = (item) => item?.group === "virtual_account";
 
+const CHANNEL_ICONS = {
+  ovo: smallOvo,
+  dana: smallDana,
+  shopeepay: smallShopeepay,
+  qris: smallQris,
+  bca_va: smallBca,
+  bni_va: smallBni,
+  bri_va: smallBri,
+  mandiri_va: smallMandiri,
+  permata_va: smallPermata,
+};
 
 export default function XenditPaymentPage({
   user,
@@ -74,6 +96,7 @@ export default function XenditPaymentPage({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [vaOpen, setVaOpen] = useState(false);
   const [guardLoading, setGuardLoading] = useState(true);
   useEffect(() => {
     if (!pendingCheck.loading) {
@@ -166,33 +189,75 @@ export default function XenditPaymentPage({
     }
   };
   const walletItems = items.filter(isWalletChannel);
-  const regularItems = items.filter((item) => !isWalletChannel(item));
+  const vaItems = items.filter(isVirtualAccountChannel);
+  const regularItems = items.filter(
+    (item) => !isWalletChannel(item) && !isVirtualAccountChannel(item),
+  );
+
   const renderChannel = (item) => (
+    <>
+      <div className="w-full px-[18px]">
+        <div className="w-full h-[1px] bg-white/15" />
+      </div>
+      <button
+        key={item.id}
+        disabled={busy}
+        onClick={() => setSelected(item.id)}
+        className={cn(
+          "text-left rounded-2xl border-2 border-transparent p-5 flex items-center gap-3",
+          selected === item.id && "border-[#3B82F6] bg-[#3B82F6]/20",
+        )}
+      >
+        <PaymentRadio active={selected === item.id} />
+        <div className="min-w-0">
+          <strong className="block">{channelLabelFor(item)}</strong>
+          <span className="block text-sm text-white/55 mt-1">
+            {item.enabled === false ? item.reason : "Bayar aman melalui Xendit"}
+          </span>
+          {CHANNEL_ICONS[item.id] && (
+            <img
+              src={CHANNEL_ICONS[item.id]}
+              alt={channelLabelFor(item)}
+              className="h-[23px] shrink-0 mt-1"
+            />
+          )}
+        </div>
+      </button>
+    </>
+  );
+  const renderGroupItem = (item) => (
     <button
       key={item.id}
+      type="button"
       disabled={busy}
       onClick={() => setSelected(item.id)}
       className={cn(
-        "text-left rounded-2xl border p-5",
+        "text-left rounded-2xl border p-4 flex items-center gap-3",
         selected === item.id
           ? "border-[#8b7bff] bg-[#382274]"
           : "border-white/15 bg-white/5",
       )}
     >
-      <strong>{channelLabelFor(item)}</strong>
-      <span className="block text-sm text-white/55 mt-1">
-        {item.enabled === false ? item.reason : "Bayar aman melalui Xendit"}
-      </span>
+      <PaymentRadio active={selected === item.id} />
+      {CHANNEL_ICONS[item.id] && (
+        <img
+          src={CHANNEL_ICONS[item.id]}
+          alt={channelLabelFor(item)}
+          className="h-[23px] shrink-0"
+        />
+      )}
+      <span className="font-medium truncate">{channelLabelFor(item)}</span>
     </button>
   );
   const paketLabel =
     pkg?.duration && pkg?.durationUnit
       ? `${pkg.name} · ${pkg.duration} ${pkg.durationUnit === "month" ? "bulan" : pkg.durationUnit}`
       : pkg?.name || "-";
+  const selectedItem = items.find((item) => item.id === selected);
   const metodeLabel =
     selected === "manual"
       ? "Transfer Manual"
-      : channels[selected]?.[1] || selected || "-";
+      : selectedItem?.name || channels[selected]?.[1] || selected || "-";
   const packageSummary = (
     <div className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">Ringkasan Pesanan</h2>
@@ -211,7 +276,9 @@ export default function XenditPaymentPage({
       </div>
       <div className="flex justify-between text-sm">
         <span className="text-white/70">Total Bayar</span>
-        <span className="text-lg font-bold text-[#33E5F2]">Rp{formatRp(pkg?.price)}</span>
+        <span className="text-lg font-bold text-[#33E5F2]">
+          Rp{formatRp(pkg?.price)}
+        </span>
       </div>
       {(paymentId || orderId) && (
         <button
@@ -225,6 +292,7 @@ export default function XenditPaymentPage({
       )}
     </div>
   );
+
   const done = useCallback(async () => {
     if (!orderId) return;
     setBusy(true);
@@ -261,6 +329,7 @@ export default function XenditPaymentPage({
       setBusy(false);
     }
   }, [onPaymentSuccess, orderId, pkg?.name]);
+
   const manual = () =>
     onCheckoutManual?.(
       {
@@ -272,6 +341,7 @@ export default function XenditPaymentPage({
       },
       null,
     );
+
   if (guardLoading || (pendingCheck.isPending && !paymentId)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0D0B2E] text-white">
@@ -279,6 +349,7 @@ export default function XenditPaymentPage({
       </div>
     );
   }
+
   return (
     <div
       className="min-h-screen relative overflow-hidden text-white"
@@ -289,7 +360,7 @@ export default function XenditPaymentPage({
         backgroundAttachment: "fixed",
       }}
     >
-      <button onClick={()=>console.log({pkg})}>log</button>
+      <button onClick={() => console.log({ pkg, items })}>log</button>
       <div className="relative z-10 max-w-6xl mx-auto px-5 py-6">
         <div className="flex justify-between items-center mb-10">
           <button
@@ -332,7 +403,9 @@ export default function XenditPaymentPage({
         ) : (
           <div className="mt-8 grid lg:grid-cols-[1.35fr_.85fr] gap-10 items-start">
             <div className="grid gap-4">
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 grid gap-3">
+
+              {/* Transfer Manual */}
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-5 grid gap-3">
                 <p className="text-xs font-semibold tracking-wide text-white/60">
                   Transfer Manual
                 </p>
@@ -341,8 +414,7 @@ export default function XenditPaymentPage({
                   onClick={() => setSelected("manual")}
                   className={cn(
                     "w-full text-left rounded-2xl border-2 border-transparent p-4 flex items-center gap-3 transition-colors",
-                    selected === "manual"
-                      && "border-[#3B82F6] bg-[#3B82F6]/20",
+                    selected === "manual" && "border-[#3B82F6] bg-[#3B82F6]/20",
                   )}
                 >
                   <PaymentRadio active={selected === "manual"} />
@@ -354,7 +426,8 @@ export default function XenditPaymentPage({
                   <div className="flex-1 min-w-0">
                     <strong className="block">Transfer Manual</strong>
                     <span className="block text-sm text-white/55 mt-0.5">
-                      Transfer ke rekening Mandiri, unggah bukti, dicek admin maks. 1×24 jam.
+                      Transfer ke rekening Mandiri, unggah bukti, dicek admin
+                      maks. 1×24 jam.
                     </span>
                   </div>
                   <span className="text-xs text-white/70 shrink-0">
@@ -362,27 +435,107 @@ export default function XenditPaymentPage({
                   </span>
                 </button>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 grid gap-3">
-                <p className="text-xs font-semibold tracking-wide text-white/60">
-                  PEMBAYARAN OTOMATIS · langsung aktif, tanpa unggah bukti · ada biaya layanan
+
+              {/* PEMBAYARAN OTOMATIS  */}
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-5 grid gap-0">
+                <p className="text-xs font-semibold tracking-wide text-white/60 mb-5">
+                  PEMBAYARAN OTOMATIS · langsung aktif, tanpa unggah bukti · ada
+                  biaya layanan
                 </p>
                 {regularItems.map(renderChannel)}
                 {walletItems.length > 0 && (
-                  <div className="rounded-2xl border border-white/15 bg-white/5 overflow-hidden">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setWalletOpen((open) => !open)}
-                      className="w-full flex items-center justify-between text-left p-5"
-                    >
-                      <span>
-                        <strong>E-Wallet</strong>
-                        <span className="block text-sm text-white/55 mt-1">OVO, DANA, GoPay, dan ShopeePay</span>
-                      </span>
-                      <ChevronDown size={20} className={cn("transition-transform", walletOpen && "rotate-180")} />
-                    </button>
-                    {walletOpen && <div className="grid gap-3 px-3 pb-3">{walletItems.map(renderChannel)}</div>}
-                  </div>
+                  <>
+                    <div className="w-full px-[18px]">
+                      <div className="w-full h-[1px] bg-white/15" />
+                    </div>
+                    <div className="overflow-hidden">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setWalletOpen((open) => !open)}
+                        className="w-full flex items-center justify-between text-left p-5"
+                      >
+                        <div className="flex flex-col gap-1">
+                          <strong>E-Wallet</strong>
+                          <span className="text-sm text-white/55">
+                            Bayar dari aplikasi e-wallet.
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            {walletItems.map(
+                              (item) =>
+                                CHANNEL_ICONS[item.id] && (
+                                  <img
+                                    key={item.id}
+                                    src={CHANNEL_ICONS[item.id]}
+                                    alt={channelLabelFor(item)}
+                                    className="h-[18px]"
+                                  />
+                                ),
+                            )}
+                          </div>
+                        </div>
+                        <ChevronDown
+                          size={20}
+                          className={cn(
+                            "transition-transform shrink-0",
+                            walletOpen && "rotate-180",
+                          )}
+                        />
+                      </button>
+                      {walletOpen && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-3 pb-3">
+                          {walletItems.map(renderGroupItem)}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+                {vaItems.length > 0 && (
+                  <>
+                    <div className="w-full px-[18px]">
+                      <div className="w-full h-[1px] bg-white/15" />
+                    </div>
+                    <div className="overflow-hidden">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setVaOpen((open) => !open)}
+                        className="w-full flex items-center justify-between text-left p-5"
+                      >
+                        <div className="flex flex-col gap-1">
+                          <strong>Virtual Account</strong>
+                          <span className="text-sm text-white/55">
+                            Transfer ke nomor rekening khusus, dicek otomatis.
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            {vaItems.map(
+                              (item) =>
+                                CHANNEL_ICONS[item.id] && (
+                                  <img
+                                    key={item.id}
+                                    src={CHANNEL_ICONS[item.id]}
+                                    alt={channelLabelFor(item)}
+                                    className="h-[18px] shrink-0"
+                                  />
+                                ),
+                            )}
+                          </div>
+                        </div>
+                        <ChevronDown
+                          size={20}
+                          className={cn(
+                            "transition-transform shrink-0",
+                            vaOpen && "rotate-180",
+                          )}
+                        />
+                      </button>
+                      {vaOpen && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-3 pb-3">
+                          {vaItems.map(renderGroupItem)}
+                        </div>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             </div>
