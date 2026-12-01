@@ -10,6 +10,12 @@ import smallBca from "@/assets/payments/small-bca.svg";
 import smallBni from "@/assets/payments/small-bni.svg";
 import smallBri from "@/assets/payments/small-bri.svg";
 import smallPermata from "@/assets/payments/small-permata.svg";
+import smallGopay from "@/assets/payments/small-gopay.svg";
+import smallBjb from "@/assets/payments/small-bjb.svg";
+import smallBsi from "@/assets/payments/small-bsi.svg";
+import smallCimb from "@/assets/payments/small-cimb.svg";
+import smallMastercard from "@/assets/payments/small-mastercard.svg";
+import smallVisa from "@/assets/payments/small-visa.svg";
 import { Logo } from "@/components/shared/Logo";
 import { ProfileMenu } from "@/components/shared/ProfileMenu";
 import { subscriptionApi } from "@/lib/api";
@@ -67,13 +73,25 @@ const isVirtualAccountChannel = (item) => item?.group === "virtual_account";
 const CHANNEL_ICONS = {
   ovo: smallOvo,
   dana: smallDana,
+  gopay: smallGopay,
   shopeepay: smallShopeepay,
   qris: smallQris,
   bca_va: smallBca,
   bni_va: smallBni,
   bri_va: smallBri,
+  bjb_va: smallBjb,
+  bsi_va: smallBsi,
+  cimb_va: smallCimb,
   mandiri_va: smallMandiri,
   permata_va: smallPermata,
+  card: [smallVisa, smallMastercard],
+  cards: [smallVisa, smallMastercard],
+  visa: smallVisa,
+  mastercard: smallMastercard,
+};
+const channelIconsFor = (item) => {
+  const icons = CHANNEL_ICONS[item.id];
+  return (Array.isArray(icons) ? icons : [icons]).filter(Boolean);
 };
 
 export default function XenditPaymentPage({
@@ -206,8 +224,10 @@ export default function XenditPaymentPage({
         disabled={busy}
         onClick={() => setSelected(item.id)}
         className={cn(
-          "text-left rounded-2xl border-2 border-transparent p-5 flex items-center gap-3",
-          selected === item.id && "border-[#3B82F6] bg-[#3B82F6]/20",
+          "text-left rounded-2xl border-2 p-4 flex items-center gap-3",
+          selected === item.id
+            ? "border-[#3B82F6] bg-[#3B82F6]/20"
+            : "border-transparent",
         )}
       >
         <PaymentRadio active={selected === item.id} />
@@ -216,13 +236,16 @@ export default function XenditPaymentPage({
           <span className="block text-sm text-white/55 mt-1">
             {item.enabled === false ? item.reason : "Bayar aman melalui Xendit"}
           </span>
-          {CHANNEL_ICONS[item.id] && (
-            <img
-              src={CHANNEL_ICONS[item.id]}
-              alt={channelLabelFor(item)}
-              className="h-[23px] shrink-0 mt-1"
-            />
-          )}
+          <div className="flex items-center gap-1 mt-1">
+            {channelIconsFor(item).map((icon, iconIndex) => (
+              <img
+                key={iconIndex}
+                src={icon}
+                alt={channelLabelFor(item)}
+                className="h-[23px] shrink-0"
+              />
+            ))}
+          </div>
         </div>
       </button>
     </>
@@ -241,14 +264,15 @@ export default function XenditPaymentPage({
       )}
     >
       <PaymentRadio active={selected === item.id} />
-      {CHANNEL_ICONS[item.id] && (
+      {channelIconsFor(item).map((icon, iconIndex) => (
         <img
-          src={CHANNEL_ICONS[item.id]}
+          key={iconIndex}
+          src={icon}
           alt={channelLabelFor(item)}
           className="h-[23px] shrink-0"
         />
-      )}
-      <span className="font-medium truncate">{channelLabelFor(item)}</span>
+      ))}
+      <span className="truncate text-sm">{channelLabelFor(item)}</span>
     </button>
   );
   const paketLabel =
@@ -369,12 +393,15 @@ export default function XenditPaymentPage({
             onClick={onBack}
             className="flex items-center gap-1 text-white/70"
           >
-            <ChevronLeft size={18} /> Kembali
+            <ChevronLeft size={18} />
+            <span className="hidden md:block">Kembali</span>
           </button>
           <Logo />
           <ProfileMenu user={user} onSignOut={onSignOut} />
         </div>
-        <h1 className="text-3xl font-bold">Pilih Metode Pembayaran</h1>
+        <h1 className="text-2xl md:text-3xl font-semibold md:font-bold">
+          Pilih Metode Pembayaran
+        </h1>
         {error && (
           <p role="alert" className="mt-5 text-[#ff9eaa]">
             {error}
@@ -405,7 +432,6 @@ export default function XenditPaymentPage({
         ) : (
           <div className="mt-8 grid lg:grid-cols-[1.35fr_.85fr] gap-10 items-start">
             <div className="grid gap-4">
-
               {/* Transfer Manual */}
               <div className="rounded-2xl border border-white/15 bg-white/5 p-5 grid gap-3">
                 <p className="text-xs font-semibold tracking-wide text-white/60">
@@ -432,7 +458,7 @@ export default function XenditPaymentPage({
                       maks. 1×24 jam.
                     </span>
                   </div>
-                  <span className="text-xs text-white/70 shrink-0">
+                  <span className="text-xs text-white/70 shrink-0 hidden md:block">
                     Tanpa biaya layanan
                   </span>
                 </button>
