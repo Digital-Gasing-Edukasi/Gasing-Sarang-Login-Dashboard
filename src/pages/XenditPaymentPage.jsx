@@ -115,6 +115,7 @@ export default function XenditPaymentPage({
   const [busy, setBusy] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
   const [vaOpen, setVaOpen] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const [guardLoading, setGuardLoading] = useState(true);
   useEffect(() => {
     if (!pendingCheck.loading) {
@@ -257,9 +258,9 @@ export default function XenditPaymentPage({
       disabled={busy}
       onClick={() => setSelected(item.id)}
       className={cn(
-        "text-left rounded-2xl border p-4 flex items-center gap-3",
+        "text-left rounded-xl border p-4 flex items-center gap-3",
         selected === item.id
-          ? "border-[#8b7bff] bg-[#382274]"
+          ? "border-[#3B82F6] bg-[#3B82F6]/20"
           : "border-white/15 bg-white/5",
       )}
     >
@@ -280,13 +281,15 @@ export default function XenditPaymentPage({
       ? `${pkg.name} · ${pkg.duration} ${pkg.durationUnit === "month" ? "bulan" : pkg.durationUnit}`
       : pkg?.name || "-";
   const selectedItem = items.find((item) => item.id === selected);
+
   const metodeLabel =
     selected === "manual"
       ? "Transfer Manual"
       : selectedItem?.name || channels[selected]?.[1] || selected || "-";
+
   const packageSummary = (
     <div className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">Ringkasan Pesanan</h2>
+      <h2 className="text-xl font-semibold hidden md:block">Ringkasan Pesanan</h2>
       <div className="flex justify-between text-sm">
         <span className="text-white/70">Paket</span>
         <span>{paketLabel}</span>
@@ -430,8 +433,45 @@ export default function XenditPaymentPage({
             </aside>
           </div>
         ) : (
-          <div className="mt-8 grid lg:grid-cols-[1.35fr_.85fr] gap-10 items-start">
+          <div className="mt-8 pb-32 lg:pb-0 grid lg:grid-cols-[1.35fr_.85fr] gap-10 items-start">
             <div className="grid gap-4">
+              {/* Mobile Top Summary */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setMobileSummaryOpen((o) => !o)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setMobileSummaryOpen((o) => !o);
+                  }
+                }}
+                className="lg:hidden rounded-2xl border border-white/15 bg-white/5 p-5 cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <strong className="block">Paket {paketLabel}</strong>
+                    <span className="block text-xs text-white/55 mt-0.5">
+                      Masa aktif Dimulai setelah pembayaran berhasil
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <strong className="text-base font-bold text-[#33E5F2]">
+                      Rp{formatRp(pkg?.price)}
+                    </strong>
+                    <ChevronDown
+                      size={18}
+                      className={cn("transition-transform", mobileSummaryOpen && "rotate-180")}
+                    />
+                  </div>
+                </div>
+                {mobileSummaryOpen && (
+                  <>
+                    <hr className="border-white/15 my-3" />
+                    {packageSummary}
+                  </>
+                )}
+              </div>
               {/* Transfer Manual */}
               <div className="rounded-2xl border border-white/15 bg-white/5 p-5 grid gap-3">
                 <p className="text-xs font-semibold tracking-wide text-white/60">
@@ -441,8 +481,10 @@ export default function XenditPaymentPage({
                   type="button"
                   onClick={() => setSelected("manual")}
                   className={cn(
-                    "w-full text-left rounded-2xl border-2 border-transparent p-4 flex items-center gap-3 transition-colors",
-                    selected === "manual" && "border-[#3B82F6] bg-[#3B82F6]/20",
+                    "w-full text-left rounded-2xl border-2 p-4 flex items-center gap-3 transition-colors",
+                    selected === "manual"
+                      ? "border-[#3B82F6] bg-[#3B82F6]/20"
+                      : "border-transparent",
                   )}
                 >
                   <PaymentRadio active={selected === "manual"} />
@@ -567,7 +609,7 @@ export default function XenditPaymentPage({
                 )}
               </div>
             </div>
-            <aside className="rounded-2xl border border-white/15 bg-white/5 p-6">
+            <aside className="hidden lg:block rounded-2xl border border-white/15 bg-white/5 p-6">
               {packageSummary}
               <button
                 className="bg-white text-black rounded-full py-2 w-full font-semibold mt-4"
@@ -577,6 +619,27 @@ export default function XenditPaymentPage({
                 {busy ? "Membuat pembayaran…" : "Lanjutkan Pembayaran"}
               </button>
             </aside>
+            <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-[#061446F5] border-t border-white/12 px-5 py-4">
+              <div className="flex justify-between items-center gap-4">
+                <div className="min-w-0">
+                  <span className="block text-xs text-white/60">Metode terpilih</span>
+                  <span className="block text-sm font-medium truncate">{metodeLabel}</span>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="block text-xs text-white/60">Total</span>
+                  <strong className="block text-base font-bold text-[#33E5F2]">
+                    Rp{formatRp(pkg?.price)}
+                  </strong>
+                </div>
+              </div>
+              <button
+                className="bg-white text-black rounded-full py-2.5 w-full font-semibold mt-3 disabled:opacity-50"
+                disabled={busy || !selected}
+                onClick={pay}
+              >
+                {busy ? "Membuat pembayaran…" : "Lanjutkan Pembayaran"}
+              </button>
+            </div>
           </div>
         )}
       </div>
