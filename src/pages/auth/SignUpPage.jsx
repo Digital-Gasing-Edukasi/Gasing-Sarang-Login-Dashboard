@@ -48,6 +48,9 @@ const ERR_INPUT =
 const PLACEHOLDER_HINT =
   "!text-[#D1D3DA] data-[placeholder]:!text-[#D1D3DA] [&_span]:!text-[#D1D3DA]";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MOBILE_PHONE_RE = /^\+628\d{8,11}$/;
+const MOBILE_PHONE_FORMAT_ERROR =
+  "Nomor HP harus diawali 8 dan terdiri dari 9–12 digit setelah +62.";
 
 const asList = (data) =>
   Array.isArray(data) ? data : data?.data || data?.items || [];
@@ -73,6 +76,7 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
   const [confirm, setConfirm] = useState("");
   const [birthdate, setBirthdate] = useState(draft.birthdate || "");
   const [schoolName, setSchoolName] = useState(draft.schoolName || "");
+  const [mobilePhoneNo, setMobilePhoneNo] = useState(draft.mobilePhoneNo || "");
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [agree, setAgree] = useState(false);
@@ -107,12 +111,12 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
     try {
       sessionStorage.setItem(
         'signup-draft',
-        JSON.stringify({ step, name, username, email, birthdate, schoolName, provinceId, regionId, kapanYear, kapanMonth, trainingProvinceId, trainingRegionId })
+        JSON.stringify({ step, name, username, email, birthdate, schoolName, mobilePhoneNo, provinceId, regionId, kapanYear, kapanMonth, trainingProvinceId, trainingRegionId })
       );
     } catch {
       /* storage penuh/nonaktif — abaikan */
     }
-  }, [step, name, username, email, birthdate, schoolName, provinceId, regionId, kapanYear, kapanMonth, trainingProvinceId, trainingRegionId]);
+  }, [step, name, username, email, birthdate, schoolName, mobilePhoneNo, provinceId, regionId, kapanYear, kapanMonth, trainingProvinceId, trainingRegionId]);
 
   useEffect(() => {
     regionsApi
@@ -192,6 +196,11 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
 
   const passwordRules = getPasswordRules(password);
   const allRulesOk = isPasswordValid(password);
+  const mobilePhoneError = !mobilePhoneNo
+    ? "Nomor HP wajib diisi."
+    : !MOBILE_PHONE_RE.test(mobilePhoneNo)
+      ? MOBILE_PHONE_FORMAT_ERROR
+      : errors.mobilePhoneNo;
 
   // Semua field step 1 valid (belum termasuk checkbox persetujuan).
   const step1FieldsValid =
@@ -199,6 +208,8 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
     username &&
     email &&
     EMAIL_RE.test(email) &&
+    mobilePhoneNo &&
+    MOBILE_PHONE_RE.test(mobilePhoneNo) &&
     password &&
     allRulesOk &&
     confirm &&
@@ -237,6 +248,10 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
 
     if (!email) next.email = "Email wajib diisi.";
     else if (!EMAIL_RE.test(email)) next.email = "Format email tidak sesuai.";
+
+    if (!mobilePhoneNo) next.mobilePhoneNo = "Nomor HP wajib diisi.";
+    else if (!MOBILE_PHONE_RE.test(mobilePhoneNo))
+      next.mobilePhoneNo = MOBILE_PHONE_FORMAT_ERROR;
 
     if (!password) next.password = "Password wajib diisi.";
     else if (!allRulesOk)
@@ -301,6 +316,7 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
         firstTrainingMonth: Number(kapanMonth) + 1, // kapanMonth 0-based (getMonth)
         firstTrainingRegionId: trainingRegionId,
         schoolName,
+        mobilePhoneNo,
       });
       onOtpToken(data.token, email, null, 'register');
       try {
@@ -324,6 +340,8 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
       } else if (msgLower.includes("password")) {
         setErrors({ password: displayMsg });
         setStep(1);
+      } else if (msgLower.includes("phone") || msgLower.includes("mobile") || msgLower.includes("nomor")) {
+        setErrors({ mobilePhoneNo: displayMsg });
       } else {
         setErrors({ general: displayMsg });
       }
@@ -496,6 +514,38 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
                 )}
               </div>
             </div>
+            <div className="space-y-2 lg:space-y-2">
+              <Label className="text-[13px] font-medium leading-normal">
+                Nomor HP
+              </Label>
+              <div className="flex gap-1">
+                <input
+                  type="text"
+                  value="+62"
+                  disabled
+                  className="w-14 rounded-l-full border bg-muted/40 text-black/80 text-sm font-medium text-center"
+                  aria-label="Kode negara"
+                />
+                <Input
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="812345..."
+                  value={mobilePhoneNo.replace(/^\+62/, "")}
+                  maxLength={12}
+                  className={`flex-1 rounded-l-none placeholder:text-[#81858F] ${mobilePhoneError ? ERR_INPUT : ""}`}
+                  onChange={(e) => {
+                    const subscriber = e.target.value.replace(/\D/g, "");
+                    if (subscriber && !subscriber.startsWith("8")) return;
+                    setMobilePhoneNo(subscriber ? `+62${subscriber}` : "");
+                    clearFieldError("mobilePhoneNo");
+                  }}
+                />
+              </div>
+              {mobilePhoneError && (
+                <p className="text-xs text-red-500">{mobilePhoneError}</p>
+              )}
+            </div>
+
             <div className="space-y-2 lg:space-y-2">
               <Label className="text-[13px] font-medium">Password</Label>
               <IconInput
