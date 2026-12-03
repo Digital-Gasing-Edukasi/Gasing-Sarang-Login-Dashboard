@@ -50,7 +50,7 @@ const PLACEHOLDER_HINT =
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_PHONE_RE = /^\+628\d{8,11}$/;
 const MOBILE_PHONE_FORMAT_ERROR =
-  "Nomor HP harus diawali 8 dan terdiri dari 9–12 digit setelah +62.";
+  "Nomor WhatsApp harus diawali 8 dan terdiri dari 9–12 digit setelah +62.";
 
 const asList = (data) =>
   Array.isArray(data) ? data : data?.data || data?.items || [];
@@ -196,9 +196,7 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
 
   const passwordRules = getPasswordRules(password);
   const allRulesOk = isPasswordValid(password);
-  const mobilePhoneError = !mobilePhoneNo
-    ? "Nomor HP wajib diisi."
-    : !MOBILE_PHONE_RE.test(mobilePhoneNo)
+  const mobilePhoneError = mobilePhoneNo && !MOBILE_PHONE_RE.test(mobilePhoneNo)
       ? MOBILE_PHONE_FORMAT_ERROR
       : errors.mobilePhoneNo;
 
@@ -249,7 +247,7 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
     if (!email) next.email = "Email wajib diisi.";
     else if (!EMAIL_RE.test(email)) next.email = "Format email tidak sesuai.";
 
-    if (!mobilePhoneNo) next.mobilePhoneNo = "Nomor HP wajib diisi.";
+    if (!mobilePhoneNo) next.mobilePhoneNo = "Nomor WhatsApp wajib diisi.";
     else if (!MOBILE_PHONE_RE.test(mobilePhoneNo))
       next.mobilePhoneNo = MOBILE_PHONE_FORMAT_ERROR;
 
@@ -516,7 +514,7 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
             </div>
             <div className="space-y-2 lg:space-y-2">
               <Label className="text-[13px] font-medium leading-normal">
-                Nomor HP
+                Nomor WhatsApp
               </Label>
               <div className="flex gap-1">
                 <input
@@ -541,9 +539,9 @@ export function SignUpPage({ onNavigate, onOtpToken }) {
                   }}
                 />
               </div>
-              {mobilePhoneError && (
-                <p className="text-xs text-red-500">{mobilePhoneError}</p>
-              )}
+              <p className={mobilePhoneError ? "text-xs text-red-500" : "text-xs text-black"}>
+                {mobilePhoneError || "Contoh: 81234567890 (tanpa 0)"}
+              </p>
             </div>
 
             <div className="space-y-2 lg:space-y-2">
