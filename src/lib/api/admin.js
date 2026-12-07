@@ -3,6 +3,12 @@
 // UAC/IAM, vouchers). Sengaja tetap satu file (satu domain "admin").
 import { request, buildQuery } from "./client.js";
 
+export const revealUserPhone = (userId, password) =>
+  request(`/admin/user-vault/${userId}`, {
+    method: "POST",
+    body: { password },
+  });
+
 // ─── ADMIN ────────────────────────────────────────────────────────────────────
 export const adminApi = {
   // ── Users ──

@@ -9,6 +9,7 @@ import { OverflowText } from "../../../components/OverflowText.jsx";
 import { DeadlineCell } from "../../../components/index.js";
 import { RoleBadge } from "../../../components/RoleBadge.jsx";
 import { UserCell } from "../../../components/UserCell.jsx";
+import { WhatsAppCell } from "../../../components/WhatsAppCell.jsx";
 import {
   formatBirthdate,
   formatSessionDate,
@@ -45,6 +46,7 @@ const unsubscribedColumns = [
     render: (u) => <UserCell name={u.name} username={u.username} />,
   },
   { key: "email", header: "Email", wrap: true, render: (u) => text(u.email) },
+  { key: "whatsapp", header: "WhatsApp", wrap: true, render: (u) => <WhatsAppCell value={u.mobilePhoneNo} userId={u.id} /> },
   { key: "member", header: "Status Member", render: () => memberPill("Belum Langganan") },
   {
     key: "voucher",
@@ -113,6 +115,7 @@ const paymentColumns = (withMenu) => [
     render: (p) => <UserCell name={p.user?.name} username={p.user?.username} />,
   },
   { key: "email", header: "Email", wrap: true, render: (p) => text(p.user?.email) },
+  { key: "whatsapp", header: "WhatsApp", wrap: true, render: (p) => <WhatsAppCell value={p.user?.mobilePhoneNo} userId={p.user?.id} /> },
   {
     key: "deadline",
     header: "Deadline",

@@ -3,6 +3,7 @@ import { OverflowText } from "../../../components/OverflowText.jsx";
 import { formatShortDate, formatUpdatedAt } from "../../../lib/format.js";
 import { UserCell } from "../../../components/UserCell.jsx";
 import { DeadlineCell } from "../../../components/index.js";
+import { WhatsAppCell } from "../../../components/WhatsAppCell.jsx";
 
 const text = (value) => (
   <OverflowText value={value} className="text-sm text-foreground" />
@@ -38,6 +39,12 @@ const pendingVoucherColumns = [
     header: "Email",
     wrap: true,
     render: (v) => text(v.user?.email),
+  },
+  {
+    key: "whatsapp",
+    header: "WhatsApp",
+    wrap: true,
+    render: (v) => <WhatsAppCell value={v.user?.mobilePhoneNo} userId={v.user?.id} />,
   },
   {
     key: "deadline",

@@ -11,3 +11,4 @@ export { UserCell } from "./UserCell.jsx";
 export { CountBadge } from "./CountBadge.jsx";
 export { RoleSelect } from "./RoleSelect.jsx";
 export { DeadlineCell } from "./DeadlineCell.jsx";
+export { WhatsAppCell } from "./WhatsAppCell.jsx";

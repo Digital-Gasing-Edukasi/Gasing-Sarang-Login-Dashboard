@@ -16,6 +16,7 @@ import {
   PopoverTrigger,
 } from "../../../components/ui/popover.jsx";
 import { UserCell } from "../../../components/UserCell.jsx";
+import { WhatsAppCell } from "../../../components/WhatsAppCell.jsx";
 import {
   formatBirthdate,
   formatSessionDate,
@@ -138,6 +139,7 @@ const identityColumns = [
     render: (u) => <UserCell name={u.name} username={u.username} />,
   },
   { key: "email", header: "Email", wrap: true, render: (u) => text(u.email) },
+  { key: "whatsapp", header: "WhatsApp", wrap: true, render: (u) => <WhatsAppCell value={u.mobilePhoneNo} userId={u.id} /> },
 ];
 
 const accountColumns = [

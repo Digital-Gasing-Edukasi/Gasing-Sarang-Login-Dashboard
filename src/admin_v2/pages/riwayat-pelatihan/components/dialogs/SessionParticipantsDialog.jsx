@@ -15,6 +15,7 @@ import { toast } from "../../../../components/ui/use-toast.js";
 import { DataTable } from "../../../../components/DataTable.jsx";
 import { Pagination } from "../../../../components/Pagination.jsx";
 import { OverflowText } from "../../../../components/OverflowText.jsx";
+import { WhatsAppCell } from "../../../../components/WhatsAppCell.jsx";
 import { formatShortDate } from "../../../../lib/format.js";
 import {
   fetchSessionParticipants,
@@ -125,6 +126,12 @@ export function SessionParticipantsDialog({ session, onClose }) {
         render: (p) => (
           <OverflowText value={p.email} className="text-sm text-foreground" />
         ),
+      },
+      {
+        key: "whatsapp",
+        header: "WhatsApp",
+        wrap: true,
+        render: (p) => <WhatsAppCell value={p.mobilePhoneNo} userId={p.userId || p.id} />,
       },
       {
         key: "status",
