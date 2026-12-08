@@ -1,32 +1,34 @@
-import { lazy } from "react";
 import {
   Calendar,
-  ClipboardList,
   LayoutDashboard,
   Ticket,
   UserSearch,
   Users,
+  Video,
   Wallet,
 } from "lucide-react";
+import { lazy } from "react";
 
-const DashboardPage = lazy(() => import("../pages/dashboard/DashboardPage.jsx"));
-const VerifikasiAkunPage = lazy(() =>
-  import("../pages/verifikasi-akun/VerifikasiAkunPage.jsx"),
+const DashboardPage = lazy(
+  () => import("../pages/dashboard/DashboardPage.jsx"),
 );
-const VerifikasiPembayaranPage = lazy(() =>
-  import("../pages/verifikasi-pembayaran/VerifikasiPembayaranPage.jsx"),
+const VerifikasiAkunPage = lazy(
+  () => import("../pages/verifikasi-akun/VerifikasiAkunPage.jsx"),
 );
-const PendingVoucherPage = lazy(() =>
-  import("../pages/pending-voucher/PendingVoucherPage.jsx"),
+const VerifikasiPembayaranPage = lazy(
+  () => import("../pages/verifikasi-pembayaran/VerifikasiPembayaranPage.jsx"),
 );
-const ManajemenAkunPage = lazy(() =>
-  import("../pages/manajemen-akun/ManajemenAkunPage.jsx"),
+const PendingVoucherPage = lazy(
+  () => import("../pages/pending-voucher/PendingVoucherPage.jsx"),
 );
-const RiwayatPelatihanPage = lazy(() =>
-  import("../pages/riwayat-pelatihan/RiwayatPelatihanPage.jsx"),
+const ManajemenAkunPage = lazy(
+  () => import("../pages/manajemen-akun/ManajemenAkunPage.jsx"),
 );
-const PendaftaranTrainerPage = lazy(() =>
-  import("../pages/pendaftaran-trainer/PendaftaranTrainerPage.jsx"),
+const RiwayatPelatihanPage = lazy(
+  () => import("../pages/riwayat-pelatihan/RiwayatPelatihanPage.jsx"),
+);
+const KelolaTemuVirtualPage = lazy(
+  () => import("../pages/kelola-temu-virtual/KelolaTemuVirtualPage.jsx"),
 );
 
 // Single source of truth for v2 navigation: sidebar + router both read this.
@@ -77,16 +79,18 @@ export const ADMIN_V2_ROUTES = [
     element: <RiwayatPelatihanPage />,
   },
   {
-    key: "pendaftaran-trainer",
-    title: "Pendaftaran Trainer",
-    path: "pendaftaran-trainer",
-    icon: ClipboardList,
-    element: <PendaftaranTrainerPage />,
+    key: "kelola-temu-virtual",
+    title: "Kelola Temu Virtual",
+    path: "kelola-temu-virtual",
+    icon: Video,
+    element: <KelolaTemuVirtualPage />,
   },
 ];
 
 export function adminV2Path(route) {
-  return route.path ? `${ADMIN_V2_BASE_PATH}/${route.path}` : ADMIN_V2_BASE_PATH;
+  return route.path
+    ? `${ADMIN_V2_BASE_PATH}/${route.path}`
+    : ADMIN_V2_BASE_PATH;
 }
 
 // Active section highlight: exact match for Dashboard (so child pages don't
